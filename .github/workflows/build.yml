@@ -27,12 +27,15 @@ jobs:
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build --verbose
       - run: ctest --test-dir build -V
-      - name: C17
-        shell: bash
+      - name: C17 (Windows)
+        if: runner.os == 'Windows'
         run: |
-          flags=()
-          if [[ "$RUNNER_OS" != Windows ]]; then flags+=(-pthread); fi
-          clang -std=c17 -O2 -Wall -Wextra "${flags[@]}" c/lab.c -o build/c-lab.exe
+          clang -std=c17 -O2 -Wall -Wextra c/lab.c -o build/c-lab.exe
+          ./build/c-lab.exe
+      - name: C17
+        if: runner.os != 'Windows'
+        run: |
+          clang -std=c17 -O2 -Wall -Wextra -pthread c/lab.c -o build/c-lab.exe
           ./build/c-lab.exe
       - uses: actions/setup-java@v4
         if: ${{ !cancelled() }}
@@ -54,7 +57,6 @@ jobs:
         run: go run go/lab.go
       - name: Rust
         if: ${{ !cancelled() }}
-        shell: bash
         run: |
           rustc --edition 2021 -O rust/lab.rs -o build/rust-lab.exe
           ./build/rust-lab.exe

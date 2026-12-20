@@ -40,3 +40,6 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   add_experiment(lab_att lab.cpp)
   target_sources(lab_att PRIVATE asm/linux.s)
 endif()
+
+# Multiple assemblers claim .asm. Keep the original lab on NASM.
+set_source_files_properties(ops.asm PROPERTIES LANGUAGE ASM_NASM)
