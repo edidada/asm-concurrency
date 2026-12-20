@@ -27,3 +27,41 @@ jobs:
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build --verbose
       - run: ctest --test-dir build -V
+      - name: C17
+        shell: bash
+        run: |
+          flags=()
+          if [[ "$RUNNER_OS" != Windows ]]; then flags+=(-pthread); fi
+          clang -std=c17 -O2 -Wall -Wextra "${flags[@]}" c/lab.c -o build/c-lab.exe
+          ./build/c-lab.exe
+      - uses: actions/setup-java@v4
+        if: ${{ !cancelled() }}
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Java
+        if: ${{ !cancelled() }}
+        run: |
+          javac -d build java/Lab.java
+          java -cp build Lab
+      - uses: actions/setup-go@v5
+        if: ${{ !cancelled() }}
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - name: Go
+        if: ${{ !cancelled() }}
+        run: go run go/lab.go
+      - name: Rust
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          rustc --edition 2021 -O rust/lab.rs -o build/rust-lab.exe
+          ./build/rust-lab.exe
+      - uses: actions/setup-dotnet@v4
+        if: ${{ !cancelled() }}
+        with:
+          dotnet-version: '8.0.x'
+      - name: 'C#'
+        if: ${{ !cancelled() }}
+        run: dotnet run --project csharp/Lab.csproj -c Release
